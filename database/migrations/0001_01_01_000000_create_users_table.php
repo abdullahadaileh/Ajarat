@@ -10,18 +10,27 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('users', function (Blueprint $table) {
+    {
+        Schema::create('users', function (Blueprint $table) {
         $table->id();
         $table->string('name');
-        $table->string('activity_name'); // add activity_name column
+
+        $table->enum('role', ['customer', 'owner', 'super_admin'])->default('customer'); 
+
+        $table->string('activity_name')->nullable(); 
+        
         $table->string('email')->unique();
+
         $table->timestamp('email_verified_at')->nullable();
+
         $table->string('password');
+
         $table->rememberToken();
+
         $table->timestamps();
-    });
-}
+
+        });
+    }
     /**
      * Reverse the migrations.
      */
