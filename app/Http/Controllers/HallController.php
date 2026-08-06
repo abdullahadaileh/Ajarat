@@ -7,59 +7,60 @@ use Illuminate\Http\Request;
 
 class HallController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
-        //
+        $halls = Hall::latest()->get(); 
+        
+        return view('dashboard.halls.index', compact('halls'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('dashboard.halls.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1',
+
+            ]);
+
+
+        Hall::create($request->all());
+
+        return redirect()->route('halls.index')->with('success', 'تم إضافة القاعة بنجاح!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Hall $hall)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Hall $hall)
     {
-        //
+        return view('dashboard.halls.edit', compact('hall'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Hall $hall)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1',
+        ]);
+
+        $hall->update($request->all());
+
+        return redirect()->route('halls.index')->with('success', 'تم تعديل القاعة بنجاح!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Hall $hall)
     {
-        //
+        $hall->delete();
+        
+        return redirect()->route('halls.index')->with('success', 'تم حذف القاعة بنجاح!');
     }
+    
 }
