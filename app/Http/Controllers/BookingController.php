@@ -7,8 +7,13 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    public function index()
+
+public function index()
     {
+        if (!auth()->user()->isOwner() && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
+        }
+
         $bookings = Booking::whereHas('hall', function($query) {
             $query->where('user_id', auth()->id());
         })->with(['hall', 'user'])->latest()->get();
@@ -16,8 +21,13 @@ class BookingController extends Controller
         return view('dashboard.bookings.index', compact('bookings'));
     }
 
+
     public function updateStatus(Request $request, Booking $booking)
     {
+        if (!auth()->user()->isOwner() && !auth()->user()->isSuperAdmin()) {
+            abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
+        }
+
         if ($booking->hall->user_id !== auth()->id()) {
             abort(403, 'غير مصرح لك بتعديل هذا الحجز.');
         }
@@ -32,7 +42,6 @@ class BookingController extends Controller
 
         return back()->with('success', 'تم تحديث حالة الحجز بنجاح!');
     }
-
 
 
     public function store(Request $request)

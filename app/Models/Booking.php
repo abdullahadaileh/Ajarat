@@ -10,11 +10,15 @@ class Booking extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'user_id', 'hall_id', 'booking_date', 
-        'start_time', 'end_time', 'total_price', 'status'
-    ];
-
+protected $fillable = [
+    'user_id', 
+    'hall_id', 
+    'booking_date', 
+    'start_time', 
+    'end_time', 
+    'total_price', 
+    'status'
+];
 
     public function user(): BelongsTo
     {

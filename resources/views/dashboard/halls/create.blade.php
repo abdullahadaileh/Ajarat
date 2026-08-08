@@ -10,7 +10,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-8 text-gray-900">
                     
-                    <form action="{{ route('halls.store') }}" method="POST">
+                    <form action="{{ route('halls.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
 
                         <div class="mb-6">
@@ -46,6 +46,12 @@
                             <x-primary-button class="bg-blue-600 hover:bg-blue-700">
                                 {{ __('حفظ وإضافة القاعة') }}
                             </x-primary-button>
+                        </div>
+                        <!-- صورة القاعة -->
+                        <div class="mb-6">
+                            <x-input-label for="image" :value="__('صورة القاعة (اختياري)')" />
+                            <input type="file" id="image" name="image" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm p-2 bg-white" accept="image/*" />
+                            <x-input-error :messages="$errors->get('image')" class="mt-2" />
                         </div>
                     </form>
 

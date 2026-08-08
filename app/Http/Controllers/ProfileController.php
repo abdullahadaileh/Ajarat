@@ -15,12 +15,17 @@ class ProfileController extends Controller
      * Display the user's profile form.
      */
     public function edit(Request $request): View
-    {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
+        {
+            $bookings = \App\Models\Booking::where('user_id', $request->user()->id)
+                            ->with('hall')
+                            ->latest()
+                            ->get();
 
+            return view('profile.edit', [
+                'user' => $request->user(),
+                'bookings' => $bookings, 
+            ]);
+        }
     /**
      * Update the user's profile information.
      */

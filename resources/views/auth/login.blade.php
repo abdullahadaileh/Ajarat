@@ -1,47 +1,79 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تسجيل الدخول - أجارات</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="font-sans text-gray-900 antialiased bg-white overflow-hidden">
+    <div class="flex min-h-screen">
+        
+        <!-- القسم الأيمن: نموذج تسجيل الدخول -->
+        <div class="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-24 xl:px-32 relative z-10 bg-white">
+            
+            <div class="mb-10">
+                <a href="/" class="text-2xl font-black text-blue-600 mb-8 inline-block">أجارات</a>
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">مرحباً بعودتك! 👋</h2>
+                <p class="text-gray-500 font-medium">قم بتسجيل الدخول لمتابعة حجوزاتك وإدارة أعمالك.</p>
+            </div>
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+            <!-- رسائل الجلسة (Session Status) -->
+            <x-auth-session-status class="mb-4" :status="session('status')" />
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <form method="POST" action="{{ route('login') }}" class="space-y-6">
+                @csrf
+
+                <!-- البريد الإلكتروني -->
+                <div>
+                    <label for="email" class="block text-sm font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                </div>
+
+                <!-- كلمة المرور -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="password" class="block text-sm font-bold text-gray-700">كلمة المرور</label>
+                        @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800 transition">هل نسيت كلمة المرور؟</a>
+                        @endif
+                    </div>
+                    <input id="password" type="password" name="password" required autocomplete="current-password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                </div>
+
+                <!-- تذكرني -->
+                <div class="flex items-center">
+                    <input id="remember_me" type="checkbox" name="remember" class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                    <label for="remember_me" class="mr-2 block text-sm text-gray-700 font-medium">تذكرني في المرات القادمة</label>
+                </div>
+
+                <!-- زر الدخول -->
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition shadow-md text-lg">
+                    تسجيل الدخول
+                </button>
+            </form>
+
+            <p class="mt-8 text-center text-gray-600 font-medium">
+                ليس لديك حساب؟ 
+                <a href="{{ route('register') }}" class="text-blue-600 hover:text-blue-800 font-bold underline transition">سجل حساباً جديداً</a>
+            </p>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <!-- القسم الأيسر: الصورة الجمالية -->
+        <div class="hidden lg:block lg:w-1/2 relative bg-blue-900 overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2098&auto=format&fit=crop" alt="قاعة احتفالات" class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-overlay">
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent"></div>
+            
+            <div class="absolute bottom-16 right-16 left-16 text-white text-right">
+                <span class="bg-blue-600 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4 inline-block">الأفضل في المنطقة</span>
+                <h3 class="text-4xl font-black mb-4 leading-tight">أجارات - المنصة الأولى لإدارة وحجز القاعات</h3>
+                <p class="text-xl text-gray-300 font-medium max-w-lg">اكتشف أفضل القاعات، احجز بسهولة، وأدر أعمالك من مكان واحد بكل احترافية وأمان.</p>
+            </div>
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    </div>
+</body>
+</html>

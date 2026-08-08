@@ -1,15 +1,23 @@
 <x-app-layout>
-    <x-slot name="header">
+<x-slot name="header">
         <div class="flex justify-between items-center" dir="rtl">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight pr-4">
                 {{ __('إدارة قاعاتي') }}
             </h2>
-            <a href="{{ route('halls.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition text-sm font-bold shadow-sm">
-                + إضافة قاعة جديدة
-            </a>
+            <div class="flex gap-3">
+                <!-- زر طلبات الحجز -->
+                <a href="{{ route('owner.bookings.index') }}" class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition text-sm font-bold shadow-sm">
+                    طلبات الحجز الواردة
+                </a>
+                
+                <!-- زر إضافة قاعة -->
+                <a href="{{ route('halls.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition text-sm font-bold shadow-sm">
+                    + إضافة قاعة جديدة
+                </a>
+            </div>
         </div>
     </x-slot>
-
+    
     <div class="py-12" dir="rtl">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
@@ -40,6 +48,8 @@
                             <table class="w-full text-right border-collapse">
                                 <thead>
                                     <tr class="bg-gray-50 border-b">
+                                        <!-- إضافة هيدر الصورة هنا -->
+                                        <th class="p-4 font-semibold text-gray-600">الصورة</th>
                                         <th class="p-4 font-semibold text-gray-600">اسم القاعة</th>
                                         <th class="p-4 font-semibold text-gray-600">السعر (دينار)</th>
                                         <th class="p-4 font-semibold text-gray-600">السعة</th>
@@ -50,6 +60,16 @@
                                 <tbody>
                                     @foreach($halls as $hall)
                                         <tr class="border-b hover:bg-gray-50 transition">
+                                            <!-- عرض الصورة أو مربع فارغ -->
+                                            <td class="p-4">
+                                                @if($hall->image)
+                                                    <img src="{{ asset('storage/' . $hall->image) }}" alt="{{ $hall->name }}" class="w-16 h-16 object-cover rounded-md border shadow-sm">
+                                                @else
+                                                    <div class="w-16 h-16 bg-gray-100 flex items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 text-xs">
+                                                        لا يوجد
+                                                    </div>
+                                                @endif
+                                            </td>
                                             <td class="p-4 font-bold text-gray-800">{{ $hall->name }}</td>
                                             <td class="p-4 text-gray-600">{{ $hall->price }}</td>
                                             <td class="p-4 text-gray-600">{{ $hall->capacity }} شخص</td>
@@ -60,7 +80,7 @@
                                                     <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-semibold">معطلة</span>
                                                 @endif
                                             </td>
-                                            <td class="p-4 flex gap-3 items-center">
+                                            <td class="p-4 flex gap-3 items-center mt-3">
                                                 <a href="{{ route('halls.edit', $hall->id) }}" class="text-blue-500 hover:text-blue-700 font-semibold text-sm">تعديل</a>
                                                 <form action="{{ route('halls.destroy', $hall->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذه القاعة؟');">
                                                     @csrf

@@ -10,7 +10,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-8 text-gray-900">
                     
-                    <form action="{{ route('halls.update', $hall->id) }}" method="POST">
+                    <form action="{{ route('halls.update', $hall->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT') 
 
@@ -44,6 +44,20 @@
                             </div>
                         </div>
 
+                        <!-- صورة القاعة -->
+                        <div class="mb-6">
+                            <x-input-label for="image" :value="__('صورة القاعة (اختياري - ارفع صورة جديدة لتغيير الحالية)')" />
+                        
+                            @if($hall->image)
+                                <div class="mt-2 mb-4">
+                                    <p class="text-sm text-gray-500 mb-1">الصورة الحالية:</p>
+                                    <img src="{{ asset('storage/' . $hall->image) }}" alt="{{ $hall->name }}" class="w-32 h-32 object-cover rounded-md border shadow-sm">
+                                </div>
+                            @endif
+                            
+                            <input type="file" id="image" name="image" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm p-2 bg-white" accept="image/*" />
+                            <x-input-error :messages="$errors->get('image')" class="mt-2" />
+                        </div>
 
                         <div class="flex items-center justify-end mt-8 border-t pt-6">
                             <a href="{{ route('halls.index') }}" class="text-gray-500 hover:text-gray-800 font-semibold text-sm ml-4 transition">

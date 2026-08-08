@@ -1,59 +1,83 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>إنشاء حساب - أجارات</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="font-sans text-gray-900 antialiased bg-white overflow-hidden">
+    <div class="flex min-h-screen">
+        
+        <!-- القسم الأيمن: نموذج التسجيل -->
+        <div class="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-12 md:px-20 xl:px-28 relative z-10 bg-white">
+            
+            <div class="mb-6">
+                <a href="/" class="text-2xl font-black text-blue-600 mb-4 inline-block">أجارات</a>
+                <h2 class="text-2xl font-extrabold text-gray-900 mb-1">ابدأ رحلتك معنا 🚀</h2>
+                <p class="text-gray-500 text-sm font-medium">أنشئ حسابك الآن لتتمكن من الحجز أو عرض قاعاتك.</p>
+            </div>
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <form method="POST" action="{{ route('register') }}" class="space-y-3">
+                @csrf
+
+                <!-- الاسم -->
+                <div>
+                    <label for="name" class="block text-sm font-bold text-gray-700 mb-1">الاسم الكامل</label>
+                    <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <x-input-error :messages="$errors->get('name')" class="mt-1 text-xs" />
+                </div>
+
+                <!-- اسم النشاط (للملاك) -->
+                <div>
+                    <label for="activity_name" class="block text-sm font-bold text-gray-700 mb-1">اسم النشاط <span class="text-gray-400 font-normal text-xs">(مطلوب لمالك القاعة)</span></label>
+                    <input id="activity_name" type="text" name="activity_name" value="{{ old('activity_name') }}" autocomplete="organization" placeholder="مثال: قاعات السعادة" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <x-input-error :messages="$errors->get('activity_name')" class="mt-1 text-xs" />
+                </div>
+
+                <!-- البريد الإلكتروني -->
+                <div>
+                    <label for="email" class="block text-sm font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <x-input-error :messages="$errors->get('email')" class="mt-1 text-xs" />
+                </div>
+
+                <!-- كلمة المرور وتأكيدها -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="password" class="block text-sm font-bold text-gray-700 mb-1">كلمة المرور</label>
+                        <input id="password" type="password" name="password" required autocomplete="new-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                        <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs" />
+                    </div>
+                    <div>
+                        <label for="password_confirmation" class="block text-sm font-bold text-gray-700 mb-1">تأكيد كلمة المرور</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1 text-xs" />
+                    </div>
+                </div>
+
+                <!-- زر التسجيل -->
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 px-4 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition shadow-md text-base mt-2">
+                    إنشاء حساب جديد
+                </button>
+            </form>
+
+            <p class="mt-4 text-center text-sm text-gray-600 font-medium">
+                لديك حساب بالفعل؟ 
+                <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-800 font-bold underline transition">تسجيل الدخول</a>
+            </p>
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <!-- القسم الأيسر: الصورة الجمالية -->
+        <div class="hidden lg:block lg:w-1/2 relative bg-gray-900 fixed right-0 h-screen sticky top-0">
+            <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?q=80&w=2069&auto=format&fit=crop" alt="حدث مميز" class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-overlay">
+            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/30 to-transparent"></div>
+            <div class="absolute bottom-16 right-16 left-16 text-white text-right">
+                <h3 class="text-4xl font-black mb-4 leading-tight">انضم إلى شبكة المُلاك والعملاء</h3>
+                <p class="text-lg text-gray-300 font-medium max-w-lg">سواء كنت تبحث عن المكان المثالي لمناسبتك، أو ترغب في زيادة أرباح قاعتك، أنت في المكان الصحيح.</p>
+            </div>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <!-- Activity Name -->
-        <div class="mt-4">
-            <x-input-label for="activity_name" :value="__('Activity Name (اسم النشاط)')" />
-            <x-text-input id="activity_name" class="block mt-1 w-full" type="text" name="activity_name" :value="old('activity_name')" required autocomplete="organization" />
-            <x-input-error :messages="$errors->get('activity_name')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    </div>
+</body>
+</html>

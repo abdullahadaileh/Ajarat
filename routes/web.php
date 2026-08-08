@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController; //super admin
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\HomeController;
@@ -7,14 +8,19 @@ use App\Http\Controllers\BookingController;
 use Illuminate\Support\Facades\Route;
 
 // ==========================================
-// 1. المسارات العامة (متاحة للزوار بدون تسجيل دخول)
+// 1. الراوتات العامة (متاحة لل user بدون تسجيل دخول)
 // ==========================================
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/explore', [HomeController::class, 'explore'])->name('explore.index'); 
 Route::get('/explore/{hall}', [HomeController::class, 'show'])->name('explore.show');
 
 
+
+
+
 // ==========================================
-// 2. التوجيه الذكي للوحة التحكم (بعد تسجيل الدخول)
+// 2.  (بعد تسجيل الدخول) على الداش بورد او على ال landing او على الداش بورد تبعت السوبر ادمن
 // ==========================================
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -22,33 +28,45 @@ Route::get('/dashboard', function () {
     if ($user->isOwner()) {
         return redirect()->route('halls.index'); 
     } elseif ($user->isSuperAdmin()) {
-        return view('admin.dashboard'); 
+        return redirect()->route('admin.dashboard'); 
     }
     
-    return view('dashboard'); 
+    return redirect()->route('home'); 
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 
+
+
+
+
 // ==========================================
-// 3. المسارات المحمية (تتطلب تسجيل دخول auth)
+//  (Super Admin)
+// ==========================================
+Route::middleware(['auth'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
+});
+
+
+
+
+
+
+// ==========================================
+// 3. الات المحمية (تتطلب تسجيل دخول auth)
 // ==========================================
 Route::middleware('auth')->group(function () {
     
-    // مسارات الملف الشخصي (Profile)
+    // (Profile) 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
-    // مسارات إدارة القاعات (خاصة بالمالك)
     Route::resource('halls', HallController::class);
 
-    // مسار حفظ الحجز الجديد (خاص بالمستأجر)
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     
-    // مسار عرض طلبات الحجز للمالك
     Route::get('/owner/bookings', [BookingController::class, 'index'])->name('owner.bookings.index');
     
-    // مسار تحديث حالة الحجز (قبول/رفض)
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.updateStatus');
 });
 
