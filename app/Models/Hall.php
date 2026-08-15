@@ -29,12 +29,6 @@ class Hall extends Model
 
     protected static function booted(): void
     {
-        static::addGlobalScope('tenant_isolation', function (Builder $builder) {
-
-        if (auth()->check() && auth()->user()->isOwner()) {
-                $builder->where('user_id', auth()->id());
-            }
-        });
 
         static::creating(function ($hall) {
             if (auth()->check() && auth()->user()->isOwner()) {

@@ -87,9 +87,6 @@
                     <form action="{{ route('bookings.store') }}" method="POST" class="flex-1 flex flex-col gap-4">
                         @csrf
                         <input type="hidden" name="hall_id" value="{{ $hall->id }}">
-                        <!-- الحقل المخفي للسعر الإجمالي -->
-                        <input type="hidden" name="total_price" value="{{ $hall->price }}">
-
                         <div>
                             <label for="booking_date" class="block text-xs font-bold text-gray-700 mb-1.5">تاريخ الحجز</label>
                             <input type="date" id="booking_date" name="booking_date" required class="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:ring-blue-500 focus:border-blue-500 text-sm bg-gray-50 shadow-sm transition">

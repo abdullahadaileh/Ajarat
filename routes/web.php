@@ -15,12 +15,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/explore', [HomeController::class, 'explore'])->name('explore.index'); 
 Route::get('/explore/{hall}', [HomeController::class, 'show'])->name('explore.show');
 
-
-
-
-
 // ==========================================
-// 2.  (بعد تسجيل الدخول) على الداش بورد او على ال landing او على الداش بورد تبعت السوبر ادمن
+// 2. التوجيه بعد تسجيل الدخول (Dashboard)
 // ==========================================
 Route::get('/dashboard', function () {
     $user = auth()->user();
@@ -34,34 +30,26 @@ Route::get('/dashboard', function () {
     return redirect()->route('home'); 
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-
-
-
-
-
 // ==========================================
-//  (Super Admin)
+// 3. راوتات (Super Admin)
 // ==========================================
-Route::middleware(['auth'])->prefix('admin')->group(function () {
+// تم إضافة verified هنا
+Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
 });
 
-
-
-
-
-
 // ==========================================
-// 3. الات المحمية (تتطلب تسجيل دخول auth)
+// 4. الراوتات المحمية (تتطلب تسجيل دخول auth + تأكيد الإيميل verified)
 // ==========================================
-Route::middleware('auth')->group(function () {
+// تم إضافة verified للمجموعة كاملة
+Route::middleware(['auth', 'verified'])->group(function () {
     
     // (Profile) 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
-    Route::resource('halls', HallController::class);
+    Route::resource('halls', HallController::class)->except('show'); // تم استثناء show كما في المراجعة
 
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     

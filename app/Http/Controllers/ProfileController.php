@@ -15,17 +15,18 @@ class ProfileController extends Controller
      * Display the user's profile form.
      */
     public function edit(Request $request): View
-        {
-            $bookings = \App\Models\Booking::where('user_id', $request->user()->id)
-                            ->with('hall')
-                            ->latest()
-                            ->get();
+    {
+        $bookings = \App\Models\Booking::where('user_id', $request->user()->id)
+                        ->with('hall')
+                        ->latest()
+                        ->get();
 
-            return view('profile.edit', [
-                'user' => $request->user(),
-                'bookings' => $bookings, 
-            ]);
-        }
+        return view('profile.edit', [
+            'user' => $request->user(),
+            'bookings' => $bookings, 
+        ]);
+    }
+
     /**
      * Update the user's profile information.
      */
@@ -52,6 +53,16 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        $activeBookingsCount = \App\Models\Booking::whereHas('hall', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })->whereIn('status', ['pending', 'confirmed'])->count();
+
+        if ($activeBookingsCount > 0) {
+            return back()->withErrors([
+                'password' => 'لا يمكنك حذف حسابك حالياً! يوجد لديك ' . $activeBookingsCount . ' حجز نشط (قيد الانتظار أو مؤكد) على قاعاتك. يرجى معالجتها أولاً لحفظ حقوق العملاء.'
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 

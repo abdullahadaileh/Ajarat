@@ -8,18 +8,36 @@ use Illuminate\Support\Facades\Storage;
 
 class HallController extends Controller
 {
-
-private function authorizeOwner()
+    private function authorizeOwner()
     {
         if (!auth()->user()->isOwner() && !auth()->user()->isSuperAdmin()) {
             abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
         }
     }
 
+    // دالة مساعدة لتنظيف كود الفليديشن المكرر[cite: 1]
+    private function validateHall(Request $request)
+    {
+        return $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+    }
+
     public function index()
     {
         $this->authorizeOwner();
-        $halls = Hall::latest()->get(); 
+        
+        // تم نقل فلترة القاعات لهون بدل الـ Global Scope[cite: 1]
+        $query = Hall::query();
+        if (auth()->user()->isOwner()) {
+            $query->where('user_id', auth()->id());
+        }
+        
+        $halls = $query->latest()->get(); 
         return view('dashboard.halls.index', compact('halls'));
     }
 
@@ -33,13 +51,7 @@ private function authorizeOwner()
     {
         $this->authorizeOwner();
         
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'capacity' => 'required|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ]);
+        $this->validateHall($request); // استخدام الدالة المساعدة[cite: 1]
 
         $data = $request->all();
 
@@ -52,6 +64,13 @@ private function authorizeOwner()
         return redirect()->route('halls.index')->with('success', 'تم إضافة القاعة بنجاح!');
     }
 
+    // إضافة الدالة الناقصة لمنع إيرور 500[cite: 1]
+    public function show(Hall $hall)
+    {
+        // إعادة توجيه للصفحة العامة لعرض القاعة
+        return redirect()->route('explore.show', $hall->id);
+    }
+
     public function edit(Hall $hall)
     {
         $this->authorizeOwner();
@@ -62,13 +81,7 @@ private function authorizeOwner()
     {
         $this->authorizeOwner();
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'capacity' => 'required|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ]);
+        $this->validateHall($request); // استخدام الدالة المساعدة[cite: 1]
 
         $data = $request->all();
 
@@ -88,6 +101,16 @@ private function authorizeOwner()
     {
         $this->authorizeOwner();
 
+        // فحص وجود حجوزات نشطة لمنع كوارث الحذف[cite: 1]
+        $hasActiveBookings = $hall->bookings()->whereIn('status', ['pending', 'confirmed'])->exists();
+
+        if ($hasActiveBookings) {
+            // تعطيل القاعة مؤقتاً بدل الحذف الفعلي[cite: 1]
+            $hall->update(['is_active' => false]);
+            return redirect()->route('halls.index')->with('warning', 'لم يتم حذف القاعة لوجود حجوزات نشطة عليها، تم إيقاف تفعيلها مؤقتاً لحماية بيانات العملاء.');
+        }
+
+        // إذا ما في حجوزات، بنكمل الحذف الطبيعي
         if ($hall->image) {
             Storage::disk('public')->delete($hall->image);
         }

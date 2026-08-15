@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Hall; 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule; 
 
 class BookingController extends Controller
 {
 
-public function index()
+    public function index()
     {
         if (!auth()->user()->isOwner() && !auth()->user()->isSuperAdmin()) {
             abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
@@ -47,12 +49,29 @@ public function index()
     public function store(Request $request)
     {
         $request->validate([
-            'hall_id' => 'required|exists:halls,id',
+            'hall_id' => [
+                'required',
+                Rule::exists('halls', 'id')->where('is_active', true),
+            ],
             'booking_date' => 'required|date|after_or_equal:today', 
-            'start_time' => 'required',
-            'end_time' => 'required|after:start_time',
-            'total_price' => 'required|numeric',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i', 
         ]);
+
+        $conflict = Booking::where('hall_id', $request->hall_id)
+            ->where('booking_date', $request->booking_date)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where(function ($query) use ($request) {
+                $query->where('start_time', '<', $request->end_time)
+                      ->where('end_time', '>', $request->start_time);
+            })
+            ->exists();
+
+        if ($conflict) {
+            return back()->withErrors(['time_conflict' => 'عذراً، القاعة محجوزة بالفعل في هذا الوقت. يرجى اختيار وقت آخر.'])->withInput();
+        }
+
+        $hall = Hall::findOrFail($request->hall_id);
 
         Booking::create([
             'user_id' => auth()->id(),
@@ -60,7 +79,7 @@ public function index()
             'booking_date' => $request->booking_date,
             'start_time' => $request->start_time,
             'end_time' => $request->end_time,
-            'total_price' => $request->total_price,
+            'total_price' => $hall->price, 
             'status' => 'pending', 
         ]);
 
