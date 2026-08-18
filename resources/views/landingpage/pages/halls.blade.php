@@ -64,7 +64,8 @@
 
             <!-- روابط ترقيم الصفحات (Pagination) -->
             <div class="mt-10">
-                {{ $halls->links() }}
+                <!-- حل النقطة 8: الحفاظ على الفلاتر عند الترقيم -->
+                {{ $halls->appends(request()->query())->links() }}
             </div>
         @endif
 

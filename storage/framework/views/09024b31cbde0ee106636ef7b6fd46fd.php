@@ -73,7 +73,6 @@
                 </div>
             </div>
 
-            <!-- جدول أحدث القاعات -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <h3 class="text-lg font-bold mb-4 border-b pb-2">أحدث القاعات المضافة في المنصة</h3>

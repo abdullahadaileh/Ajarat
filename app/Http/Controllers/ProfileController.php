@@ -54,13 +54,16 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        $activeBookingsCount = \App\Models\Booking::whereHas('hall', function ($query) use ($user) {
-            $query->where('user_id', $user->id);
+        // حل النقطة 4: شمول حجوزات المستخدم كمالك وكعميل لمنع الحذف الصامت[cite: 1]
+        $activeBookingsCount = \App\Models\Booking::where(function ($query) use ($user) {
+            $query->whereHas('hall', function ($q) use ($user) {
+                $q->where('user_id', $user->id); // حجوزات على قاعاته
+            })->orWhere('user_id', $user->id); // أو حجوزاته هو كعميل
         })->whereIn('status', ['pending', 'confirmed'])->count();
 
         if ($activeBookingsCount > 0) {
             return back()->withErrors([
-                'password' => 'لا يمكنك حذف حسابك حالياً! يوجد لديك ' . $activeBookingsCount . ' حجز نشط (قيد الانتظار أو مؤكد) على قاعاتك. يرجى معالجتها أولاً لحفظ حقوق العملاء.'
+                'password' => 'لا يمكنك حذف حسابك حالياً! يوجد لديك ' . $activeBookingsCount . ' حجز نشط مرتبط بك (كعميل أو كمالك قاعة). يرجى معالجتها أو إلغائها أولاً لحفظ الحقوق.'
             ], 'userDeletion');
         }
 

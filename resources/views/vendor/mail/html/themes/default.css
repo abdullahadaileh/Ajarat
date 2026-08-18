@@ -1,0 +1,112 @@
+/* Base */
+body, body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    position: relative;
+    direction: rtl; /* دعم اللغة العربية */
+    text-align: right;
+}
+
+body {
+    background-color: #f3f4f6; /* لون خلفية مريح للعين */
+    color: #374151;
+    height: 100%;
+    margin: 0;
+    line-height: 1.6;
+    width: 100% !important;
+    -webkit-text-size-adjust: none;
+}
+
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+/* Typography */
+h1 {
+    color: #111827;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: right;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.6em;
+    margin-top: 0;
+    text-align: right;
+    color: #4b5563;
+}
+
+/* Layout */
+.wrapper {
+    background-color: #f3f4f6;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+}
+
+.content {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+/* شكل البطاقة البيضاء (الرسالة) */
+.inner-body {
+    background-color: #ffffff;
+    border-radius: 16px; /* حواف دائرية فخمة */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    margin: 0 auto;
+    padding: 32px;
+    width: 570px;
+}
+
+/* Buttons */
+.action {
+    margin: 30px auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+}
+
+/* زر الحجز والتأكيد */
+.button {
+    border-radius: 10px; /* حواف زر دائرية */
+    color: #fff;
+    display: inline-block;
+    text-decoration: none;
+    -webkit-text-size-adjust: none;
+}
+
+.button-primary {
+    background-color: #2563eb; /* أزرق */
+    border-bottom: 8px solid #2563eb;
+    border-left: 24px solid #2563eb;
+    border-right: 24px solid #2563eb;
+    border-top: 8px solid #2563eb;
+    font-weight: bold;
+}
+
+.button-primary:hover {
+    background-color: #1d4ed8; /* أزرق غامق عند اللمس */
+}
+
+/* Footer */
+.footer {
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 570px;
+}
+
+.footer p {
+    color: #9ca3af;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 20px;
+}

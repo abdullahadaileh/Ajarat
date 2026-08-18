@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\Hall; 
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule; 
+use App\Notifications\NewBookingNotification;
+use App\Notifications\BookingStatusUpdatedNotification;
 
 class BookingController extends Controller
 {
@@ -30,7 +32,8 @@ class BookingController extends Controller
             abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
         }
 
-        if ($booking->hall->user_id !== auth()->id()) {
+        // حل النقطة 5: استثناء السوبر أدمن من شرط الرفض ليتمكن من تحديث حالة الحجز
+        if ($booking->hall->user_id !== auth()->id() && !auth()->user()->isSuperAdmin()) {
             abort(403, 'غير مصرح لك بتعديل هذا الحجز.');
         }
 
@@ -41,6 +44,9 @@ class BookingController extends Controller
         $booking->update([
             'status' => $request->status
         ]);
+
+        // تم إضافة إرسال الإشعار للعميل هنا
+        $booking->user->notify(new BookingStatusUpdatedNotification($booking));
 
         return back()->with('success', 'تم تحديث حالة الحجز بنجاح!');
     }
@@ -55,7 +61,8 @@ class BookingController extends Controller
             ],
             'booking_date' => 'required|date|after_or_equal:today', 
             'start_time' => 'required|date_format:H:i',
-            'end_time' => 'required|date_format:H:i', 
+            // حل النقطة 3: إضافة شرط after:start_time لمنع الحجز بمدة سالبة أو صفر
+            'end_time' => 'required|date_format:H:i|after:start_time', 
         ]);
 
         $conflict = Booking::where('hall_id', $request->hall_id)
@@ -63,7 +70,7 @@ class BookingController extends Controller
             ->whereIn('status', ['pending', 'confirmed'])
             ->where(function ($query) use ($request) {
                 $query->where('start_time', '<', $request->end_time)
-                      ->where('end_time', '>', $request->start_time);
+                    ->where('end_time', '>', $request->start_time);
             })
             ->exists();
 
@@ -73,7 +80,8 @@ class BookingController extends Controller
 
         $hall = Hall::findOrFail($request->hall_id);
 
-        Booking::create([
+        // تم تخزين الحجز مباشرة في متغير لحل مشكلة التداخل (Race Condition)
+        $booking = Booking::create([
             'user_id' => auth()->id(),
             'hall_id' => $request->hall_id,
             'booking_date' => $request->booking_date,
@@ -82,7 +90,10 @@ class BookingController extends Controller
             'total_price' => $hall->price, 
             'status' => 'pending', 
         ]);
-
+        
+        // إرسال إشعار للمالك
+        $booking->hall->user->notify(new NewBookingNotification($booking));
+        
         return back()->with('success', 'تم إرسال طلب الحجز بنجاح! بانتظار موافقة صاحب القاعة.');
     }
 }

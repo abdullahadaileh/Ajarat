@@ -30,7 +30,7 @@
             <div>
                 <h4 class="text-white font-bold text-base mb-4">تواصل معنا</h4>
                 <ul class="space-y-2 text-sm text-gray-400">
-                    <li>البريد: support@ajarat.com</li>
+                    <li>البريد: e.ajarat.e@gmail.com</li>
                     <li>الدعم الفني متاح على مدار الساعة</li>
                 </ul>
             </div>

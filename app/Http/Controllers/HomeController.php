@@ -11,7 +11,10 @@ class HomeController extends Controller
     {
         $halls = Hall::where('is_active', true)->latest()->take(3)->get();
         
-        return view('landingpage.landing', compact('halls'));
+        // حل النقطة 6: إرسال العدد الكلي للقاعات الفعالة للواجهة عشان يشتغل شرط إظهار الزر[cite: 1]
+        $totalHalls = Hall::where('is_active', true)->count(); 
+        
+        return view('landingpage.landing', compact('halls', 'totalHalls'));
     }
 
     public function explore(Request $request)

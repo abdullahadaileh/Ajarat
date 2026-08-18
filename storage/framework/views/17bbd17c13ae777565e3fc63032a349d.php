@@ -111,7 +111,8 @@
         <?php endif; ?>
         
         <!-- زر عرض المزيد -->
-        <?php if($halls->count() >= 6): ?>
+        <!-- تم حل النقطة 6: تغيير الشرط ليعتمد على العدد الكلي للقاعات ($totalHalls) -->
+        <?php if($totalHalls >= 6): ?>
             <div class="mt-16 text-center">
                 <a href="<?php echo e(route('explore.index')); ?>" class="inline-flex items-center gap-2 bg-white text-gray-800 font-bold px-8 py-4 rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 hover:shadow-md transition">
                     تصفح جميع القاعات 

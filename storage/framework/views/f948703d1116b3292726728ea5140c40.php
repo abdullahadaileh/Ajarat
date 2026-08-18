@@ -47,10 +47,45 @@
 <?php endif; ?>
                 </div>
 
-                <!-- اسم النشاط (للملاك) -->
+                <!-- نوع الحساب -->
                 <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">نوع الحساب</label>
+                    <div class="flex gap-6 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="role" value="customer" checked onchange="toggleActivityName()" class="text-blue-600 focus:ring-blue-500 w-4 h-4">
+                            <span class="text-sm font-bold text-gray-700">عميل (للحجز)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="role" value="owner" onchange="toggleActivityName()" class="text-blue-600 focus:ring-blue-500 w-4 h-4">
+                            <span class="text-sm font-bold text-gray-700">مالك قاعات</span>
+                        </label>
+                    </div>
+                    <?php if (isset($component)) { $__componentOriginalf94ed9c5393ef72725d159fe01139746 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalf94ed9c5393ef72725d159fe01139746 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input-error','data' => ['messages' => $errors->get('role'),'class' => 'mt-1 text-xs']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('input-error'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['messages' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($errors->get('role')),'class' => 'mt-1 text-xs']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalf94ed9c5393ef72725d159fe01139746)): ?>
+<?php $attributes = $__attributesOriginalf94ed9c5393ef72725d159fe01139746; ?>
+<?php unset($__attributesOriginalf94ed9c5393ef72725d159fe01139746); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalf94ed9c5393ef72725d159fe01139746)): ?>
+<?php $component = $__componentOriginalf94ed9c5393ef72725d159fe01139746; ?>
+<?php unset($__componentOriginalf94ed9c5393ef72725d159fe01139746); ?>
+<?php endif; ?>
+                </div>
+
+                <!-- اسم النشاط (يظهر للملاك فقط) -->
+                <div id="activity_name_container" style="display: none;">
                     <label for="activity_name" class="block text-sm font-bold text-gray-700 mb-1">اسم النشاط <span class="text-gray-400 font-normal text-xs">(مطلوب لمالك القاعة)</span></label>
-                    <input id="activity_name" type="text" name="activity_name" value="<?php echo e(old('activity_name')); ?>" autocomplete="organization" placeholder="مثال: قاعات السعادة" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
+                    <input type="text" name="activity_name" id="activity_name" value="<?php echo e(old('activity_name')); ?>" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm">
                     <?php if (isset($component)) { $__componentOriginalf94ed9c5393ef72725d159fe01139746 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalf94ed9c5393ef72725d159fe01139746 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.input-error','data' => ['messages' => $errors->get('activity_name'),'class' => 'mt-1 text-xs']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
@@ -174,5 +209,26 @@
         </div>
 
     </div>
+
+    <!-- سكربت التحكم بظهور حقل اسم النشاط -->
+    <script>
+        function toggleActivityName() {
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const container = document.getElementById('activity_name_container');
+            const input = document.getElementById('activity_name');
+
+            if (role === 'owner') {
+                container.style.display = 'block';
+                input.required = true;
+            } else {
+                container.style.display = 'none';
+                input.required = false;
+                input.value = ''; // تفريغ الحقل إذا تم تغييره للعميل
+            }
+        }
+        
+        // تشغيل الدالة عند تحميل الصفحة للحفاظ على حالة النموذج
+        document.addEventListener('DOMContentLoaded', toggleActivityName);
+    </script>
 </body>
 </html><?php /**PATH C:\Users\aadai\Desktop\Ajarat\resources\views/auth/register.blade.php ENDPATH**/ ?>
