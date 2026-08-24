@@ -11,20 +11,19 @@ use App\Notifications\BookingStatusUpdatedNotification;
 
 class BookingController extends Controller
 {
-
     public function index()
     {
-        if (!auth()->user()->isOwner() && !auth()->user()->isSuperAdmin()) {
+        // أصبحت مخصصة للمالك فقط لأن السوبر أدمن له راوت منفصل
+        if (!auth()->user()->isOwner()) {
             abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
         }
 
         $bookings = Booking::whereHas('hall', function($query) {
             $query->where('user_id', auth()->id());
-        })->with(['hall', 'user'])->latest()->get();
+        })->with(['hall', 'user'])->latest()->paginate(15);
 
         return view('dashboard.bookings.index', compact('bookings'));
     }
-
 
     public function updateStatus(Request $request, Booking $booking)
     {
@@ -32,7 +31,7 @@ class BookingController extends Controller
             abort(403, 'غير مصرح لك بالدخول لهذه الصفحة.');
         }
 
-        // حل النقطة 5: استثناء السوبر أدمن من شرط الرفض ليتمكن من تحديث حالة الحجز
+        // استثناء السوبر أدمن من شرط الملكية ليتمكن من تغيير حالة أي حجز
         if ($booking->hall->user_id !== auth()->id() && !auth()->user()->isSuperAdmin()) {
             abort(403, 'غير مصرح لك بتعديل هذا الحجز.');
         }
@@ -45,12 +44,10 @@ class BookingController extends Controller
             'status' => $request->status
         ]);
 
-        // تم إضافة إرسال الإشعار للعميل هنا
         $booking->user->notify(new BookingStatusUpdatedNotification($booking));
 
         return back()->with('success', 'تم تحديث حالة الحجز بنجاح!');
     }
-
 
     public function store(Request $request)
     {
@@ -61,7 +58,6 @@ class BookingController extends Controller
             ],
             'booking_date' => 'required|date|after_or_equal:today', 
             'start_time' => 'required|date_format:H:i',
-            // حل النقطة 3: إضافة شرط after:start_time لمنع الحجز بمدة سالبة أو صفر
             'end_time' => 'required|date_format:H:i|after:start_time', 
         ]);
 
@@ -80,7 +76,6 @@ class BookingController extends Controller
 
         $hall = Hall::findOrFail($request->hall_id);
 
-        // تم تخزين الحجز مباشرة في متغير لحل مشكلة التداخل (Race Condition)
         $booking = Booking::create([
             'user_id' => auth()->id(),
             'hall_id' => $request->hall_id,
@@ -91,7 +86,6 @@ class BookingController extends Controller
             'status' => 'pending', 
         ]);
         
-        // إرسال إشعار للمالك
         $booking->hall->user->notify(new NewBookingNotification($booking));
         
         return back()->with('success', 'تم إرسال طلب الحجز بنجاح! بانتظار موافقة صاحب القاعة.');

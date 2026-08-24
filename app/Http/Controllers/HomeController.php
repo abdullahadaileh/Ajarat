@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Hall;
+use App\Models\Page;
+use App\Models\ContactMessage;
+use App\Models\User;
+use App\Http\Requests\ContactRequest;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -11,7 +15,7 @@ class HomeController extends Controller
     {
         $halls = Hall::where('is_active', true)->latest()->take(3)->get();
         
-        // حل النقطة 6: إرسال العدد الكلي للقاعات الفعالة للواجهة عشان يشتغل شرط إظهار الزر[cite: 1]
+        // حل النقطة 6: إرسال العدد الكلي للقاعات الفعالة للواجهة عشان يشتغل شرط إظهار الزر
         $totalHalls = Hall::where('is_active', true)->count(); 
         
         return view('landingpage.landing', compact('halls', 'totalHalls'));
@@ -44,5 +48,33 @@ class HomeController extends Controller
         }
 
         return view('landingpage.pages.hall-details', compact('hall'));
+    }
+
+    public function about()
+    {
+        // جلب محتوى الصفحة من الداتا بيز
+        $page = Page::where('slug', 'about')->first();
+        
+        // إحصائيات حقيقية من النظام[cite: 2]
+        $stats = [
+            'halls_count' => Hall::where('is_active', true)->count(),
+            'owners_count' => User::where('role', 'owner')->count(),
+            'bookings_count' => \App\Models\Booking::where('status', 'confirmed')->count(),
+        ];
+
+        return view('landingpage.pages.about', compact('page', 'stats'));
+    }
+
+    public function contact()
+    {
+        return view('landingpage.pages.contact');
+    }
+
+    public function storeContact(ContactRequest $request)
+    {
+        // الحفظ من validated فقط وحالة new تتحدد تلقائياً من الداتا بيز[cite: 2]
+        ContactMessage::create($request->validated());
+
+        return back()->with('success', 'تم إرسال رسالتك بنجاح! سنقوم بالرد عليك قريباً.');
     }
 }

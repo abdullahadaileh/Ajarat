@@ -30,12 +30,11 @@ unset($__defined_vars, $__key, $__value); ?>
 
 <?php
 $classes = ($active ?? false)
-            ? 'inline-flex items-center px-1 pt-1 border-b-2 border-indigo-400 text-sm font-medium leading-5 text-gray-900 focus:outline-none focus:border-indigo-700 transition duration-150 ease-in-out'
-            : 'inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium leading-5 text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:outline-none focus:text-gray-700 focus:border-gray-300 transition duration-150 ease-in-out';
+            ? 'text-gray-900 font-bold hover:text-blue-600 transition'
+            : 'text-gray-600 font-medium hover:text-blue-600 transition';
 ?>
 
-<a <?php echo e($attributes->merge(['class' => $classes])); ?>>
+<a <?php echo e($attributes->merge(['class' => $classes])); ?> <?php echo ($active ?? false) ? 'aria-current="page"' : ''; ?>>
     <?php echo e($slot); ?>
 
-</a>
-<?php /**PATH C:\Users\aadai\Desktop\Ajarat\resources\views/components/nav-link.blade.php ENDPATH**/ ?>
+</a><?php /**PATH C:\Users\aadai\Desktop\Ajarat\resources\views/components/nav-link.blade.php ENDPATH**/ ?>

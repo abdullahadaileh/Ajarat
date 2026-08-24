@@ -19,13 +19,15 @@
             <div>
                 <h4 class="text-white font-bold text-base mb-4">روابط سريعة</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="/" class="hover:text-blue-400 transition">الرئيسية</a></li>
-                    <li><a href="#halls" class="hover:text-blue-400 transition">تصفح القاعات</a></li>
+                    <li><a href="{{ route('home') }}" class="hover:text-blue-400 transition">الرئيسية</a></li>
+                    <!-- تم تغيير المرساة إلى راوت حقيقي -->
+                    <li><a href="{{ route('explore.index') }}" class="hover:text-blue-400 transition">تصفح القاعات</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-blue-400 transition">من نحن</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-blue-400 transition">تواصل معنا</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-blue-400 transition">تسجيل الدخول</a></li>
                     <li><a href="{{ route('register') }}" class="hover:text-blue-400 transition">حساب جديد</a></li>
                 </ul>
             </div>
-
             <!-- التواصل والدعم -->
             <div>
                 <h4 class="text-white font-bold text-base mb-4">تواصل معنا</h4>

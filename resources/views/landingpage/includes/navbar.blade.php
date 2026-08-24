@@ -13,13 +13,32 @@
             </div>
 
             <!-- 2. روابط التنقل (الوسط) -->
+<!-- 2. روابط التنقل (الوسط) -->
             <div class="hidden md:flex items-center space-x-8 space-x-reverse">
-                <a href="{{ route('home') }}" class="text-gray-900 font-bold hover:text-blue-600 transition">الرئيسية</a>
-                <a href="{{ route('explore.index') }}" class="text-gray-600 font-medium hover:text-blue-600 transition">تصفح القاعات</a>
-                <a href="#" class="text-gray-600 font-medium hover:text-blue-600 transition">كيف نعمل؟</a>
-                <a href="#" class="text-gray-600 font-medium hover:text-blue-600 transition">تواصل معنا</a>
-            </div>
+                <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
+                    الرئيسية
+                </x-nav-link>
+                
+                <x-nav-link :href="route('explore.index')" :active="request()->routeIs('explore.*')">
+                    تصفح القاعات
+                </x-nav-link>
 
+                <!-- تم ربط "كيف نعمل؟" بقسم حقيقي في الصفحة الرئيسية لتجنب الروابط الميتة -->
+                <x-nav-link :href="url('/#how-it-works')">
+                    كيف نعمل؟
+                </x-nav-link>
+
+                <!-- إضافة رابط من نحن -->
+                <x-nav-link :href="route('about')" :active="request()->routeIs('about')">
+                    من نحن
+                </x-nav-link>
+
+                <!-- ربط صفحة تواصل معنا بالراوت الجديد -->
+                <x-nav-link :href="route('contact')" :active="request()->routeIs('contact')">
+                    تواصل معنا
+                </x-nav-link>
+            </div>
+            
             <!-- 3. منطقة المستخدم (يسار) -->
             <div class="flex items-center gap-4">
                 @auth

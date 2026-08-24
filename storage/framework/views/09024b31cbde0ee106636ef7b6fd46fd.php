@@ -18,7 +18,27 @@
     <div class="py-12" dir="rtl">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             
-             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- أزرار الوصول السريع للصفحات الجديدة -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex flex-wrap gap-4">
+                <a href="<?php echo e(route('admin.bookings.index')); ?>" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    إدارة جميع الحجوزات
+                </a>
+                <a href="<?php echo e(route('admin.messages.index')); ?>" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded transition flex items-center gap-2 relative">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    رسائل التواصل
+                    <?php if($stats['new_messages'] > 0): ?>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full"><?php echo e($stats['new_messages']); ?></span>
+                    <?php endif; ?>
+                </a>
+                <a href="<?php echo e(route('admin.pages.about')); ?>" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    تعديل صفحة "من نحن"
+                </a>
+            </div>
+
+            <!-- الإحصائيات -->
+             <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-b-4 border-blue-500">
                     <div class="text-gray-500 text-sm font-semibold mb-1">إجمالي المستخدمين</div>
                     <div class="text-3xl font-bold text-gray-900"><?php echo e($stats['total_users']); ?></div>
@@ -32,8 +52,13 @@
                     <div class="text-3xl font-bold text-gray-900"><?php echo e($stats['total_customers']); ?></div>
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-b-4 border-purple-500">
-                    <div class="text-gray-500 text-sm font-semibold mb-1">إجمالي القاعات</div>
+                    <div class="text-gray-500 text-sm font-semibold mb-1">القاعات الفعالة</div>
                     <div class="text-3xl font-bold text-gray-900"><?php echo e($stats['total_halls']); ?></div>
+                </div>
+                <!-- كارد الرسائل الجديدة -->
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-b-4 border-teal-500 relative">
+                    <div class="text-gray-500 text-sm font-semibold mb-1">رسائل غير مقروءة</div>
+                    <div class="text-3xl font-bold text-teal-600"><?php echo e($stats['new_messages']); ?></div>
                 </div>
             </div>
 
